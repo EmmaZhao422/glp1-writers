@@ -1,0 +1,24 @@
+name: Collect CMS data
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 3 * *"   # monthly; CMS publishes these files once a year
+  push:
+    paths: ["scripts/**", ".github/workflows/collect.yml"]
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/collect.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet && echo "no change" || (git commit -m "Refresh CMS aggregates" && git pull --rebase && git push)
