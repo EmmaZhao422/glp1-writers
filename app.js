@@ -151,8 +151,18 @@ function init(D){
       if(!s){h+="<span></span>";continue;}var t=hi>lo?(s[k]-lo)/(hi-lo):0,idx=Math.min(RAMP.length-1,Math.floor(t*RAMP.length));
       h+='<button class="tile'+(idx>=3?" dark":"")+'" style="background:'+RAMP[idx]+'" data-tip="<b>'+s.name+"</b>"+METRIC[k].t+": "+METRIC[k].f(s[k])+"<br>"+num(s.clms)+" GLP-1 claims in "+Y+"<br>"+num(s.n)+' listed prescribers">'+s.ab+"<small>"+METRIC[k].f(s[k])+"</small></button>";}}
     $("tiles").innerHTML=h;bindTips($("tiles"));
+    $("tiles").querySelectorAll(".tile").forEach(function(t){t.addEventListener("click",function(){showState(t.textContent.slice(0,2));});});
     $("ramp").innerHTML="<span>"+METRIC[k].f(lo)+"</span>"+RAMP.map(function(c){return '<i style="background:'+c+'"></i>';}).join("")+"<span>"+METRIC[k].f(hi)+"</span>";}
+  function showState(ab){var s=states.filter(function(z){return z.ab===ab;})[0];if(!s)return;var g=D.geo[Y].state[s.name]||{},mm={};ORDER.forEach(function(m){mm[m]=0;});
+    Object.keys(g).forEach(function(m){mm[molKey(m)]+=g[m].clms;});
+    var bar='<div class="strip" style="height:26px;margin:8px 0 6px">';ORDER.forEach(function(m){var v=mm[m];if(v<=0)return;var w=v/s.clms;
+      bar+='<div class="seg'+(MOL[m].light?" light":"")+'" tabindex="0" style="flex:'+w.toFixed(5)+' 1 0;background:'+MOL[m].color+'" data-tip="<b>'+MOL[m].label+", "+s.name+"</b>"+num(v)+" claims, "+pct(w)+'">'+(w>.12?"<span>"+pct(w,0)+"</span>":"")+"</div>";});
+    bar+="</div>";
+    var nt=sh(Y,"tirzepatide"),d=s.tz-nt;
+    $("state-detail").innerHTML="<h3>"+s.name+", "+Y+"</h3>"+bar+'<p class="note" style="margin:0">'+num(s.clms)+" GLP-1 claims, "+(s.growth>=0?"up ":"down ")+pct(Math.abs(s.growth),0)+" on "+P+". Tirzepatide share "+pct(s.tz)+", "+(Math.abs(d)<.005?"in line with":(d>0?pct(d)+" points above":pct(-d)+" points below").replace("%",""))+" the national "+pct(nt)+". "+num(s.n)+" listed prescribers, about "+num(s.per)+" claims each. "+num(s.ws)+" high-volume prescribers with no tirzepatide listed.</p>";
+    bindTips($("state-detail"));}
   $("map-metric").addEventListener("change",drawMap);drawMap();
+  showState(states.slice().sort(function(a,b){return b.tz-a.tz;})[0].ab);
   var sortK="clms",sortD=-1,COLS=[["name","State",0],["clms","Claims",1],["tz","Tirzepatide",1],["growth","Growth",1],["n","Prescribers",1],["ws","Open targets",1]];
   function drawStates(){var rows=states.slice().sort(function(a,b){return (a[sortK]>b[sortK]?1:a[sortK]<b[sortK]?-1:0)*sortD;});
     var h="<table><thead><tr>"+COLS.map(function(c){return "<th"+(c[2]?' class="n"':"")+(sortK===c[0]?' aria-sort="'+(sortD>0?"ascending":"descending")+'"':"")+'><button data-k="'+c[0]+'">'+c[1]+"</button></th>";}).join("")+"</tr></thead><tbody>";

@@ -108,3 +108,7 @@ th[aria-sort="descending"] button::after{content:" \25BC";font-size:10px}
 #brands table,#states table,#seg table{font-size:13px}
 #brands th,#brands td,#states th,#states td,#seg th,#seg td{padding:6px 7px}
 #brands th,#states th,#seg th{font-size:12px}
+
+#state-detail{margin-top:16px;border-top:1px solid var(--rule);padding-top:12px}
+#state-detail h3{margin-bottom:0}
+.tile{cursor:pointer}
