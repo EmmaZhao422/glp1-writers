@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "17 9 3 * *"   # monthly; CMS publishes these files once a year
   push:
-    paths: ["scripts/**", ".github/workflows/collect.yml"]
+    paths: ["scripts/collect.py", ".github/workflows/collect.yml"]
 permissions:
   contents: write
 jobs:
