@@ -1,1 +1,179 @@
-<!doctype html><meta charset="utf-8"><title>GLP-1 writers</title><p>First data run in progress.</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GLP-1 Writers: who prescribes GLP-1 drugs in Medicare Part D</title>
+<meta name="description" content="Who prescribes GLP-1 drugs in Medicare Part D, where, and how concentrated prescribing is. Built on public CMS data, 2019 to 2024.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#market">Skip to content</a>
+<header class="top"><div class="wrap top-in">
+  <a class="brand" href="#">GLP-1 Writers</a>
+  <nav aria-label="Sections">
+    <a href="#market">Market</a><a href="#who">Who writes</a><a href="#conc">Concentration</a>
+    <a href="#where">Where</a><a href="#target">Targeting</a><a href="#method">Method and limits</a>
+  </nav>
+</div></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Who writes the GLP-1 prescriptions?</h1>
+    <p class="lede" id="lede">Loading the latest CMS figures.</p>
+    <p class="for">Drug companies decide where to send sales reps by answering three questions: who prescribes, how much, and which brand. This page answers them for one drug class with data anyone can download, the Medicare Part D prescriber files.</p>
+    <p class="stamp" id="stamp"></p>
+  </div>
+  <figure class="strips" aria-labelledby="strips-cap">
+    <div class="fig-head"><span>Share of Medicare Part D GLP-1 claims, by molecule</span></div>
+    <div id="strips"></div>
+    <div class="legend" id="strips-legend"></div>
+    <figcaption id="strips-cap">Each bar is one year. Width is share of claims. The number on the right is total claims that year. Hover or tap a segment for the count.</figcaption>
+  </figure>
+</section>
+
+<section class="wrap block" id="market">
+  <h2>The market</h2>
+  <p class="sub">Complete national totals from the CMS geography file. A claim is one filled prescription, refills included.</p>
+  <div class="two">
+    <figure class="card">
+      <h3>Claims per year, by molecule</h3>
+      <div id="lines" class="chart"></div>
+      <details><summary>Show as table</summary><div class="table-scroll" id="lines-table"></div></details>
+    </figure>
+    <div class="card">
+      <h3 id="brand-h">Brands</h3>
+      <div class="table-scroll flat" id="brands"></div>
+      <p class="note" id="brand-note"></p>
+    </div>
+  </div>
+  <ul class="findings" id="market-findings"></ul>
+</section>
+
+<section class="wrap block" id="who">
+  <h2>Who writes</h2>
+  <p class="sub">From here on the numbers come from the prescriber-level file. It only lists a prescriber for a drug when they had 11 or more claims for it that year, so small writers are missing. Coverage is shown for each year.</p>
+  <div class="filters"><label>Year <select id="who-year"></select></label><span id="who-cov" class="muted"></span></div>
+  <div class="two">
+    <figure class="card">
+      <h3>Share of prescribers and share of claims, by specialty</h3>
+      <div id="spec" class="chart"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--ink-3)"></i>Share of prescribers</span><span><i class="sw" style="background:var(--petrol)"></i>Share of claims</span></div>
+      <details><summary>Show as table</summary><div class="table-scroll" id="spec-table"></div></details>
+    </figure>
+    <figure class="card">
+      <h3>Nurse practitioners and physician assistants, share of claims</h3>
+      <div id="nppa" class="chart"></div>
+      <figcaption class="note">Share of GLP-1 claims in the prescriber-level file written by nurse practitioners and physician assistants.</figcaption>
+    </figure>
+  </div>
+  <ul class="findings" id="who-findings"></ul>
+</section>
+
+<section class="wrap block" id="conc">
+  <h2>How concentrated</h2>
+  <p class="sub">Sort every listed prescriber by GLP-1 claims and cut the list into ten equal groups. If prescribing were even, each group would write 10%.</p>
+  <div class="filters"><label>Year <select id="conc-year"></select></label></div>
+  <div class="two">
+    <figure class="card">
+      <h3>Share of claims written by each tenth of prescribers</h3>
+      <div id="deciles" class="chart"></div>
+      <details><summary>Show as table</summary><div class="table-scroll" id="deciles-table"></div></details>
+    </figure>
+    <figure class="card">
+      <h3>Prescribers by yearly GLP-1 claims</h3>
+      <div id="hist" class="chart"></div>
+      <figcaption class="note">Claims per prescriber across all listed GLP-1 products. The file starts at 11 claims per drug.</figcaption>
+    </figure>
+  </div>
+  <ul class="findings" id="conc-findings"></ul>
+</section>
+
+<section class="wrap block" id="where">
+  <h2>Where</h2>
+  <p class="sub">State totals are complete (geography file). Prescriber counts per state come from the prescriber-level file.</p>
+  <div class="filters">
+    <label>Colour by <select id="map-metric">
+      <option value="tz">Tirzepatide share of GLP-1 claims</option>
+      <option value="sema">Semaglutide share of GLP-1 claims</option>
+      <option value="growth">Growth in GLP-1 claims, prior year to latest</option>
+      <option value="per">Claims per listed prescriber</option>
+    </select></label>
+  </div>
+  <div class="two wide-left">
+    <figure class="card">
+      <div id="tiles"></div>
+      <div class="ramp" id="ramp"></div>
+    </figure>
+    <div class="card">
+      <h3>States</h3>
+      <p class="note" style="margin:0 0 6px">Open targets: tier A and B prescribers with no tirzepatide listed. Click a column to sort.</p>
+      <div class="table-scroll flat tall" id="states"></div>
+    </div>
+  </div>
+  <ul class="findings" id="where-findings"></ul>
+</section>
+
+<section class="wrap block" id="target">
+  <h2>A targeting exercise</h2>
+  <p class="sub">A common first cut for a sales team: rank prescribers by class volume, then look at how much of that volume already goes to your brand. Here the brand is tirzepatide (Mounjaro), the newest large product in the class. Counts only. No prescriber is named on this site.</p>
+  <div class="two">
+    <figure class="card">
+      <h3 id="seg-h">Prescribers by volume tier and tirzepatide share</h3>
+      <p class="note" style="margin:0 0 8px">Columns: tirzepatide as a share of the prescriber's GLP-1 claims.</p>
+      <div class="table-scroll flat" id="seg"></div>
+      <figcaption class="note">Tier A is the top 10% of listed prescribers by GLP-1 claims, B the next 20%, C the next 30%, D the rest. "None listed" means fewer than 11 tirzepatide claims, which can include zero. The orange outline marks high-volume prescribers with none listed. A cell can be empty by construction: a tier D prescriber has too few claims to have 11 tirzepatide claims and still be under 25%.</figcaption>
+    </figure>
+    <figure class="card">
+      <h3>High-volume prescribers with no tirzepatide listed, by specialty</h3>
+      <div id="ws-spec" class="chart"></div>
+      <figcaption class="note">Tiers A and B only.</figcaption>
+    </figure>
+  </div>
+  <div class="two">
+    <figure class="card">
+      <h3 id="adopt-h">Who started writing tirzepatide</h3>
+      <div id="adopt" class="chart"></div>
+      <figcaption class="note" id="adopt-note"></figcaption>
+    </figure>
+    <figure class="card">
+      <h3 id="mov-h">Change in each prescriber's GLP-1 claims</h3>
+      <div id="movers" class="chart"></div>
+      <figcaption class="note" id="mov-note"></figcaption>
+    </figure>
+  </div>
+  <ul class="findings" id="target-findings"></ul>
+</section>
+
+<section class="wrap block" id="method">
+  <h2>Method and limits</h2>
+  <div class="two">
+    <div class="card prose">
+      <h3>Where the numbers come from</h3>
+      <p>Two public files from the Centers for Medicare &amp; Medicaid Services: <a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-geography-and-drug">Part D Prescribers by Geography and Drug</a> and <a href="https://data.cms.gov/provider-summary-by-type-of-service/medicare-part-d-prescribers/medicare-part-d-prescribers-by-provider-and-drug">Part D Prescribers by Provider and Drug</a>.</p>
+      <p>A script in the <a href="https://github.com/EmmaZhao422/glp1-writers">repository</a> pulls every row for seven GLP-1 molecules through the CMS data API, adds them up, and saves only the totals. It runs on GitHub once a month. CMS releases a new year about once a year.</p>
+      <p id="checks"></p>
+    </div>
+    <div class="card prose">
+      <h3>What this cannot tell you</h3>
+      <ul>
+        <li><b>Medicare Part D only.</b> No commercial insurance, Medicaid, or cash. People on Medicare are mostly 65 or older.</li>
+        <li><b>Mostly diabetes use.</b> By law Part D does not cover drugs used for weight loss. Plans could cover Wegovy for cardiovascular risk from March 2024 and Zepbound for sleep apnea after December 2024, so those two brands are tiny here.</li>
+        <li><b>Small writers are hidden.</b> The prescriber-level file drops any prescriber and drug pair with fewer than 11 claims. Prescriber counts and concentration describe listed prescribers, not all of them.</li>
+        <li><b>"No tirzepatide listed" is not "never writes it."</b> It means under 11 claims.</li>
+        <li><b>Cost is not net price.</b> Drug cost here is before manufacturer rebates.</li>
+        <li><b>Specialty comes from Medicare claims</b> and can be coarse. Combination products with insulin are left out.</li>
+      </ul>
+    </div>
+  </div>
+  <p class="foot">Built by Emma Zhao as a commercial analytics practice project. Related work: <a href="https://emmazhao422.github.io/outbound/">Outbound</a>, a tracker of China-origin obesity drugs licensed abroad. Not affiliated with CMS or any drug company. Nothing here is medical or investment advice.</p>
+</section>
+</main>
+<div class="tip" id="tip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
